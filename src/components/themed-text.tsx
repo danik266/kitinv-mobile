@@ -2,6 +2,7 @@ import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
 
 import { Fonts, ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useAccessibility } from '@/context/AccessibilityContext';
 
 export type ThemedTextProps = TextProps & {
   type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link' | 'linkPrimary' | 'code';
@@ -10,19 +11,34 @@ export type ThemedTextProps = TextProps & {
 
 export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
   const theme = useTheme();
+  const { getFontFamily, fontSizeMultiplier } = useAccessibility();
+
+  const getStyleForType = () => {
+    switch (type) {
+      case 'title':
+        return { fontSize: 48 * fontSizeMultiplier, fontFamily: getFontFamily('headExtraBold'), lineHeight: 52 * fontSizeMultiplier };
+      case 'subtitle':
+        return { fontSize: 32 * fontSizeMultiplier, fontFamily: getFontFamily('headBold'), lineHeight: 44 * fontSizeMultiplier };
+      case 'small':
+        return { fontSize: 14 * fontSizeMultiplier, fontFamily: getFontFamily('sans'), lineHeight: 20 * fontSizeMultiplier };
+      case 'smallBold':
+        return { fontSize: 14 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold'), lineHeight: 20 * fontSizeMultiplier };
+      case 'link':
+      case 'linkPrimary':
+        return { fontSize: 14 * fontSizeMultiplier, fontFamily: getFontFamily('sansMedium'), lineHeight: 30 * fontSizeMultiplier };
+      case 'code':
+        return { fontSize: 12 * fontSizeMultiplier, fontFamily: getFontFamily('sansSemiBold') };
+      default:
+        return { fontSize: 16 * fontSizeMultiplier, fontFamily: getFontFamily('sans'), lineHeight: 24 * fontSizeMultiplier };
+    }
+  };
 
   return (
     <Text
       style={[
         { color: theme[themeColor ?? 'text'] },
-        type === 'default' && styles.default,
-        type === 'title' && styles.title,
-        type === 'small' && styles.small,
-        type === 'smallBold' && styles.smallBold,
-        type === 'subtitle' && styles.subtitle,
-        type === 'link' && styles.link,
-        type === 'linkPrimary' && styles.linkPrimary,
-        type === 'code' && styles.code,
+        getStyleForType(),
+        type === 'linkPrimary' && { color: '#3c87f7' },
         style,
       ]}
       {...rest}
@@ -30,44 +46,4 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
   );
 }
 
-const styles = StyleSheet.create({
-  small: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: 500,
-  },
-  smallBold: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: 700,
-  },
-  default: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: 500,
-  },
-  title: {
-    fontSize: 48,
-    fontWeight: 600,
-    lineHeight: 52,
-  },
-  subtitle: {
-    fontSize: 32,
-    lineHeight: 44,
-    fontWeight: 600,
-  },
-  link: {
-    lineHeight: 30,
-    fontSize: 14,
-  },
-  linkPrimary: {
-    lineHeight: 30,
-    fontSize: 14,
-    color: '#3c87f7',
-  },
-  code: {
-    fontFamily: Fonts.mono,
-    fontWeight: Platform.select({ android: 700 }) ?? 500,
-    fontSize: 12,
-  },
-});
+const styles = StyleSheet.create({});

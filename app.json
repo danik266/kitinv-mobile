@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "mobile",
-    "slug": "mobile",
+    "name": "SAMGA",
+    "slug": "samga",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "mobile",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon"
     },
@@ -26,6 +26,19 @@
     "plugins": [
       "expo-router",
       [
+        "expo-camera",
+        {
+          "cameraPermission": "Разрешите SAMGA доступ к камере для перевода жестов и видеозвонков.",
+          "microphonePermission": "Разрешите SAMGA доступ к микрофону для видеозвонков с волонтёрами."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Разрешите доступ к фото для сохранения переводов."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#208AEF",
@@ -34,11 +47,13 @@
             "imageWidth": 76
           }
         }
-      ]
+      ],
+      "expo-audio",
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true,
-      "reactCompiler": true
+      "reactCompiler": false
     }
   }
 }
