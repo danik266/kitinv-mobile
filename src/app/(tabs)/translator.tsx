@@ -13,6 +13,7 @@ import { Brand } from '@/constants/theme';
 import { useAccessibility } from '@/context/AccessibilityContext';
 import { LangToggle } from '@/components/LangToggle';
 import { HAND_GLB_B64 } from '@/lib/handModelBase64';
+import { TranslationAssistant } from '@/components/translation/TranslationAssistant';
 import {
   recognizeGesture, GestureStabilizer, getAllGestures,
   textToGestures, DEMO_SENTENCES, GestureEntry,
@@ -680,62 +681,12 @@ export default function TranslatorScreen() {
 
   /* ── Idle ── */
   return (
-    <View style={idles.wrap}>
-      <LinearGradient colors={Brand.gradient} style={[idles.header, { paddingTop: insets.top + 20 }]}>
-        <View style={{ position: 'absolute', top: insets.top + 20, right: 16, zIndex: 10 }}>
-          <LangToggle />
-        </View>
-        <Text style={[idles.title, { fontSize: 32 * fontSizeMultiplier, fontFamily: getFontFamily('headExtraBold'), textAlign: 'center' }]}>{t('translator.title')}</Text>
-        <Text style={[idles.sub, { fontSize: 14 * fontSizeMultiplier, fontFamily: getFontFamily('sansSemiBold'), textAlign: 'center' }]}>{t('translator.subtitle')}</Text>
-      </LinearGradient>
-
-      <ScrollView contentContainerStyle={idles.content}>
-        {/* Жесты → Текст */}
-        <Pressable 
-          style={[idles.card, activeElementId === 'tr-cam' && { borderWidth: 3, borderColor: '#FFD700' }]} 
-          onPress={() => handlePress('tr-cam', startCam, 'Жесты в текст. Покажите жест перед камерой')}
-        >
-          <View style={[idles.cardIcon, { backgroundColor: 'rgba(33,130,252,0.1)' }]}>
-            <SymbolView name="hand.raised.fill" size={32} tintColor={Brand.primary} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[idles.cardTitle, { fontSize: 17 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold') }]}>{t('translator.gesturesToText')}</Text>
-            <Text style={[idles.cardDesc, { fontSize: 13 * fontSizeMultiplier, fontFamily: getFontFamily('sansMedium') }]}>{t('translator.gesturesToTextDesc')}</Text>
-          </View>
-          <SymbolView name="chevron.right" size={16} tintColor="#CCC" />
-        </Pressable>
-
-        {/* Текст → Жесты */}
-        <Pressable 
-          style={[idles.card, activeElementId === 'tr-text' && { borderWidth: 3, borderColor: '#FFD700' }]} 
-          onPress={() => handlePress('tr-text', startText, 'Текст в жесты. Введите текст или голосовое')}
-        >
-          <View style={[idles.cardIcon, { backgroundColor: 'rgba(52,199,89,0.1)' }]}>
-            <SymbolView name="keyboard.fill" size={32} tintColor="#34C759" />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[idles.cardTitle, { fontSize: 17 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold') }]}>{t('translator.textToGestures')}</Text>
-            <Text style={[idles.cardDesc, { fontSize: 13 * fontSizeMultiplier, fontFamily: getFontFamily('sansMedium') }]}>{t('translator.textToGesturesDesc')}</Text>
-          </View>
-          <SymbolView name="chevron.right" size={16} tintColor="#CCC" />
-        </Pressable>
-
-        {/* Справочник */}
-        <Pressable 
-          style={[idles.card, activeElementId === 'tr-ref' && { borderWidth: 3, borderColor: '#FFD700' }]} 
-          onPress={() => handlePress('tr-ref', () => setShowRef(true), 'Справочник. Алфавит жестов от А до Я')}
-        >
-          <View style={[idles.cardIcon, { backgroundColor: 'rgba(255,149,0,0.1)' }]}>
-            <SymbolView name="book.fill" size={32} tintColor="#FF9500" />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[idles.cardTitle, { fontSize: 17 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold') }]}>{t('translator.reference')}</Text>
-            <Text style={[idles.cardDesc, { fontSize: 13 * fontSizeMultiplier, fontFamily: getFontFamily('sansMedium') }]}>{t('translator.referenceDesc')}</Text>
-          </View>
-          <SymbolView name="chevron.right" size={16} tintColor="#CCC" />
-        </Pressable>
-      </ScrollView>
-
+    <View style={{ flex: 1 }}>
+      <TranslationAssistant
+        onOpenGestureCamera={startCam}
+        onOpenTextGesture={startText}
+        onOpenReference={() => setShowRef(true)}
+      />
       <ReferenceModal visible={showRef} onClose={() => setShowRef(false)} />
     </View>
   );
