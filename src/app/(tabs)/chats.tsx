@@ -429,7 +429,7 @@ export default function ChatsScreen() {
           <View style={{ paddingTop: insets.top + 16, paddingHorizontal: Spacing.four, marginBottom: 20 }}>
             {isVolunteer && (navigationSessions.length > 0 || assignedCalls.length > 0) && (
               <View style={{ marginBottom: 20, backgroundColor: Brand.primaryFaded15, borderRadius: 20, padding: 16 }}>
-                <Text style={{ fontSize: 14, fontFamily: getFontFamily('sansExtraBold'), color: Brand.primary, textTransform: 'uppercase', marginBottom: 12 }}>Входящие вызовы</Text>
+                <Text style={{ fontSize: 14, fontFamily: getFontFamily('headExtraBold'), color: Brand.primary, textTransform: 'uppercase', marginBottom: 12 }}>Входящие вызовы</Text>
                 
                 {navigationSessions.map(session => (
                   <Pressable

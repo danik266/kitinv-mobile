@@ -100,17 +100,17 @@ export default function DiscountsScreen() {
           <View style={styles.statsRow}>
             <View style={styles.stat}>
               <Text style={[styles.statNum, { fontFamily: getFontFamily('headExtraBold') }]}>{DISCOUNTS.length}</Text>
-              <Text style={[styles.statLbl, { fontFamily: getFontFamily('sansExtraBold') }]}>Скидок</Text>
+              <Text style={[styles.statLbl, { fontFamily: getFontFamily('headExtraBold') }]}>Скидок</Text>
             </View>
             <View style={styles.statDiv} />
             <View style={styles.stat}>
               <Text style={[styles.statNum, { fontFamily: getFontFamily('headExtraBold') }]}>12</Text>
-              <Text style={[styles.statLbl, { fontFamily: getFontFamily('sansExtraBold') }]}>Мест</Text>
+              <Text style={[styles.statLbl, { fontFamily: getFontFamily('headExtraBold') }]}>Мест</Text>
             </View>
             <View style={styles.statDiv} />
             <View style={styles.stat}>
               <Text style={[styles.statNum, { fontFamily: getFontFamily('headExtraBold') }]}>100%</Text>
-              <Text style={[styles.statLbl, { fontFamily: getFontFamily('sansExtraBold') }]}>Выгода</Text>
+              <Text style={[styles.statLbl, { fontFamily: getFontFamily('headExtraBold') }]}>Выгода</Text>
             </View>
           </View>
         </LinearGradient>

@@ -3,12 +3,15 @@ import {
   View, Text, StyleSheet, Pressable, ScrollView, Animated,
   Dimensions, Modal, TextInput, KeyboardAvoidingView, Platform, Alert,
 } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import { SymbolView } from 'expo-symbols';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useTranslation } from 'react-i18next';
 import { Brand } from '@/constants/theme';
 import { useAccessibility } from '@/context/AccessibilityContext';
+import { LangToggle } from '@/components/LangToggle';
 import { HAND_GLB_B64 } from '@/lib/handModelBase64';
 import {
   recognizeGesture, GestureStabilizer, getAllGestures,
@@ -302,7 +305,9 @@ function ReferenceModal({ visible, onClose }: { visible: boolean; onClose: () =>
 /* ══════ Main Screen ══════ */
 export default function TranslatorScreen() {
   const { speak, isScreenReaderEnabled, fontSizeMultiplier, getFontFamily, handlePress, activeElementId } = useAccessibility();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const params = useLocalSearchParams();
 
   const [mode, setMode] = useState<'idle' | 'camera' | 'text' | 'result'>('idle');
   const [showRef, setShowRef] = useState(false);
@@ -408,7 +413,7 @@ export default function TranslatorScreen() {
     setMode('result');
     // Автоозвучка если включена
     if (isScreenReaderEnabled && sentence.trim()) {
-      setTimeout(() => speak(`Результат перевода: ${sentence}`), 300);
+      setTimeout(() => speak(`${t('translator.result')}: ${sentence}`), 300);
     }
   };
 
@@ -457,6 +462,17 @@ export default function TranslatorScreen() {
 
   useEffect(() => () => stopPlay(), []);
 
+  // Handle incoming phrase translation
+  useEffect(() => {
+    if (params.initialText && typeof params.initialText === 'string') {
+      setMode('text');
+      setInputText(params.initialText);
+      const steps = textToGestures(params.initialText);
+      setGestureSteps(steps);
+      setActiveStep(-1);
+    }
+  }, [params.initialText]);
+
   /* ── Camera ── */
   if (mode === 'camera') {
     return (
@@ -478,7 +494,7 @@ export default function TranslatorScreen() {
           </Pressable>
           <Pressable style={[cs.iconBtn, { backgroundColor: '#34C759', width: 'auto', paddingHorizontal: 16, flexDirection: 'row', gap: 6 }]} onPress={finishCam}>
             <SymbolView name="checkmark" size={18} tintColor="#FFF" weight="bold" />
-            <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 15 }}>Готово</Text>
+            <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 15 }}>{t('translator.ready')}</Text>
           </Pressable>
           <Pressable style={cs.iconBtn} onPress={() => setShowRef(true)}>
             <SymbolView name="book.fill" size={20} tintColor="#FFF" />
@@ -498,7 +514,7 @@ export default function TranslatorScreen() {
         {/* Низ */}
         <LinearGradient colors={['transparent', 'rgba(0,0,0,0.88)']} style={cs.bottom}>
           {gestureType ? (
-            <Text style={cs.typeTxt}>{gestureType === 'word' ? 'СЛОВО' : 'БУКВА'}</Text>
+            <Text style={cs.typeTxt}>{gestureType === 'word' ? t('translator.typeWord') : t('translator.typeLetter')}</Text>
           ) : null}
 
           <Animated.View style={[cs.gestureBox, { transform: [{ scale: pulseAnim }] }]}>
@@ -507,22 +523,22 @@ export default function TranslatorScreen() {
 
           <View style={cs.sentBox}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              <Text style={[cs.sentTxt, { fontFamily: getFontFamily('sansSemiBold') }]}>{sentence || 'Покажите жест...'}</Text>
+              <Text style={[cs.sentTxt, { fontFamily: getFontFamily('sansSemiBold') }]}>{sentence || t('translator.showGesture')}</Text>
             </ScrollView>
           </View>
 
           <View style={cs.actRow}>
             <Pressable style={cs.actBtn} onPress={() => setSentence(p => p + ' ')}>
               <SymbolView name="space" size={30} tintColor="#FFF" />
-              <Text style={cs.actLbl}>Пробел</Text>
+              <Text style={cs.actLbl}>{t('translator.space')}</Text>
             </Pressable>
             <Pressable style={cs.actBtn} onPress={() => setSentence(p => p.slice(0, -1))}>
               <SymbolView name="delete.left.fill" size={30} tintColor="#FF9500" />
-              <Text style={cs.actLbl}>Удалить</Text>
+              <Text style={cs.actLbl}>{t('translator.delete')}</Text>
             </Pressable>
             <Pressable style={cs.actBtn} onPress={() => { setSentence(''); setCurrentGesture(''); stabilizer.reset(); }}>
               <SymbolView name="trash.fill" size={30} tintColor="#FF3B30" />
-              <Text style={cs.actLbl}>Сброс</Text>
+              <Text style={cs.actLbl}>{t('translator.reset')}</Text>
             </Pressable>
           </View>
 
@@ -539,16 +555,19 @@ export default function TranslatorScreen() {
     return (
       <View style={idles.wrap}>
         <LinearGradient colors={Brand.gradient} style={[idles.header, { paddingTop: insets.top + 20 }]}>
-          <Text style={[idles.title, { fontSize: 28 * fontSizeMultiplier }]}>Результат</Text>
-          <Text style={idles.sub}>перевод жестов</Text>
+          <View style={{ position: 'absolute', top: insets.top + 20, right: 16, zIndex: 10 }}>
+            <LangToggle />
+          </View>
+          <Text style={[idles.title, { fontSize: 28 * fontSizeMultiplier }]}>{t('translator.result')}</Text>
+          <Text style={idles.sub}>{t('translator.resultSub')}</Text>
         </LinearGradient>
 
         <View style={{ flex: 1, justifyContent: 'center', padding: 20 }}>
           <View style={{ backgroundColor: '#FFF', borderRadius: 24, padding: 24,
             shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 16 }}>
-            <Text style={{ fontSize: 14 * fontSizeMultiplier, fontWeight: '600', color: '#999', marginBottom: 8 }}>Распознанный текст:</Text>
+            <Text style={{ fontSize: 14 * fontSizeMultiplier, fontWeight: '600', color: '#999', marginBottom: 8 }}>{t('translator.recognizedText')}</Text>
             <Text style={{ fontSize: 28 * fontSizeMultiplier, fontWeight: '900', color: Brand.primary, lineHeight: 36 * fontSizeMultiplier }}>
-              {sentence || 'Ничего не распознано'}
+              {sentence || t('translator.nothingRecognized')}
             </Text>
           </View>
 
@@ -558,14 +577,14 @@ export default function TranslatorScreen() {
               onPress={() => { if (sentence.trim()) speak(sentence); }}
             >
               <SymbolView name="speaker.wave.2.fill" size={22} tintColor="#FFF" />
-              <Text style={{ color: '#FFF', fontSize: 16 * fontSizeMultiplier, fontWeight: '700' }}>Озвучить</Text>
+              <Text style={{ color: '#FFF', fontSize: 16 * fontSizeMultiplier, fontWeight: '700' }}>{t('translator.speak')}</Text>
             </Pressable>
             <Pressable
               style={{ flex: 1, backgroundColor: '#F2F2F7', borderRadius: 16, padding: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}
               onPress={() => setMode('idle')}
             >
               <SymbolView name="arrow.left" size={20} tintColor={Brand.primary} />
-              <Text style={{ color: Brand.primary, fontSize: 16 * fontSizeMultiplier, fontWeight: '700' }}>Назад</Text>
+              <Text style={{ color: Brand.primary, fontSize: 16 * fontSizeMultiplier, fontWeight: '700' }}>{t('translator.back')}</Text>
             </Pressable>
           </View>
         </View>
@@ -582,7 +601,7 @@ export default function TranslatorScreen() {
             <Pressable onPress={stopText} style={ts.backBtn}>
               <SymbolView name="chevron.left" size={20} tintColor="#FFF" weight="bold" />
             </Pressable>
-            <Text style={ts.headerTitle}>Текст в жесты</Text>
+            <Text style={ts.headerTitle}>{t('translator.textToGestures')}</Text>
             <View style={{ width: 44 }} />
           </View>
         </LinearGradient>
@@ -590,7 +609,7 @@ export default function TranslatorScreen() {
         <View style={ts.inputRow}>
           <TextInput
             style={[ts.input, { fontSize: 17 * fontSizeMultiplier }]}
-            placeholder="Введите текст или нажмите 🎤"
+            placeholder={t('translator.placeholder')}
             placeholderTextColor="#999"
             value={inputText}
             onChangeText={setInputText}
@@ -613,7 +632,7 @@ export default function TranslatorScreen() {
           <View style={ts.playRow}>
             <Pressable style={ts.playBtn} onPress={playGestures}>
               <SymbolView name="play.fill" size={20} tintColor="#FFF" />
-              <Text style={ts.playTxt}>Показать анимацию</Text>
+              <Text style={ts.playTxt}>{t('translator.playAnim')}</Text>
             </Pressable>
           </View>
         )}
@@ -635,7 +654,7 @@ export default function TranslatorScreen() {
             {gestureSteps.length === 0 && inputText.length === 0 && (
               <View style={ts.hint}>
                 <SymbolView name="keyboard" size={40} tintColor="#CCC" />
-                <Text style={ts.hintTxt}>Напишите текст — и увидите{'\n'}какие жесты показать</Text>
+                <Text style={ts.hintTxt}>{t('translator.hintTitle')}</Text>
               </View>
             )}
             {gestureSteps.map((step, i) => (
@@ -663,8 +682,11 @@ export default function TranslatorScreen() {
   return (
     <View style={idles.wrap}>
       <LinearGradient colors={Brand.gradient} style={[idles.header, { paddingTop: insets.top + 20 }]}>
-        <Text style={[idles.title, { fontSize: 32 * fontSizeMultiplier, fontFamily: getFontFamily('headExtraBold'), textAlign: 'center' }]}>Переводчик</Text>
-        <Text style={[idles.sub, { fontSize: 14 * fontSizeMultiplier, fontFamily: getFontFamily('sansSemiBold'), textAlign: 'center' }]}>русский жестовый язык</Text>
+        <View style={{ position: 'absolute', top: insets.top + 20, right: 16, zIndex: 10 }}>
+          <LangToggle />
+        </View>
+        <Text style={[idles.title, { fontSize: 32 * fontSizeMultiplier, fontFamily: getFontFamily('headExtraBold'), textAlign: 'center' }]}>{t('translator.title')}</Text>
+        <Text style={[idles.sub, { fontSize: 14 * fontSizeMultiplier, fontFamily: getFontFamily('sansSemiBold'), textAlign: 'center' }]}>{t('translator.subtitle')}</Text>
       </LinearGradient>
 
       <ScrollView contentContainerStyle={idles.content}>
@@ -677,8 +699,8 @@ export default function TranslatorScreen() {
             <SymbolView name="hand.raised.fill" size={32} tintColor={Brand.primary} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[idles.cardTitle, { fontSize: 17 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold') }]}>Жесты в текст</Text>
-            <Text style={[idles.cardDesc, { fontSize: 13 * fontSizeMultiplier, fontFamily: getFontFamily('sansMedium') }]}>Покажите жест перед камерой</Text>
+            <Text style={[idles.cardTitle, { fontSize: 17 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold') }]}>{t('translator.gesturesToText')}</Text>
+            <Text style={[idles.cardDesc, { fontSize: 13 * fontSizeMultiplier, fontFamily: getFontFamily('sansMedium') }]}>{t('translator.gesturesToTextDesc')}</Text>
           </View>
           <SymbolView name="chevron.right" size={16} tintColor="#CCC" />
         </Pressable>
@@ -692,8 +714,8 @@ export default function TranslatorScreen() {
             <SymbolView name="keyboard.fill" size={32} tintColor="#34C759" />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[idles.cardTitle, { fontSize: 17 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold') }]}>Текст в жесты</Text>
-            <Text style={[idles.cardDesc, { fontSize: 13 * fontSizeMultiplier, fontFamily: getFontFamily('sansMedium') }]}>Введите текст или голосовое</Text>
+            <Text style={[idles.cardTitle, { fontSize: 17 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold') }]}>{t('translator.textToGestures')}</Text>
+            <Text style={[idles.cardDesc, { fontSize: 13 * fontSizeMultiplier, fontFamily: getFontFamily('sansMedium') }]}>{t('translator.textToGesturesDesc')}</Text>
           </View>
           <SymbolView name="chevron.right" size={16} tintColor="#CCC" />
         </Pressable>
@@ -707,8 +729,8 @@ export default function TranslatorScreen() {
             <SymbolView name="book.fill" size={32} tintColor="#FF9500" />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[idles.cardTitle, { fontSize: 17 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold') }]}>Справочник</Text>
-            <Text style={[idles.cardDesc, { fontSize: 13 * fontSizeMultiplier, fontFamily: getFontFamily('sansMedium') }]}>Алфавит жестов А — Я</Text>
+            <Text style={[idles.cardTitle, { fontSize: 17 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold') }]}>{t('translator.reference')}</Text>
+            <Text style={[idles.cardDesc, { fontSize: 13 * fontSizeMultiplier, fontFamily: getFontFamily('sansMedium') }]}>{t('translator.referenceDesc')}</Text>
           </View>
           <SymbolView name="chevron.right" size={16} tintColor="#CCC" />
         </Pressable>

@@ -1,0 +1,52 @@
+import i18n from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import ru from './locales/ru.json';
+import kz from './locales/kz.json';
+
+const LANGUAGE_KEY = '@samga_language';
+
+const resources = {
+  ru: { translation: ru },
+  kz: { translation: kz }
+};
+
+const languageDetector: any = {
+  type: 'languageDetector',
+  async: true,
+  detect: async (callback: (lang: string) => void) => {
+    try {
+      const storedLang = await AsyncStorage.getItem(LANGUAGE_KEY);
+      if (storedLang) {
+        callback(storedLang);
+        return;
+      }
+    } catch (error) {
+      console.log('Error reading language', error);
+    }
+    callback('ru'); // Default language
+  },
+  init: () => {},
+  cacheUserLanguage: async (language: string) => {
+    try {
+      await AsyncStorage.setItem(LANGUAGE_KEY, language);
+    } catch (error) {
+      console.log('Error saving language', error);
+    }
+  }
+};
+
+i18n
+  .use(languageDetector)
+  .use(initReactI18next)
+  .init({
+    resources,
+    fallbackLng: 'ru',
+    compatibilityJSON: 'v3',
+    interpolation: {
+      escapeValue: false
+    }
+  });
+
+export default i18n;

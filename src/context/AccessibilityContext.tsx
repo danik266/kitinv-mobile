@@ -116,7 +116,7 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
     return Math.round(fontSize * 1.35 * (fontSizeMultiplier > 1.2 ? 1.1 : 1));
   }, [fontSizeMultiplier]);
 
-  const colors = isHighContrast ? Colors.highContrast : Colors.light;
+  const colors = (isHighContrast ? Colors.highContrast : Colors.light) as typeof Colors.light;
 
   const setUserRole = (role: UserRole) => {
     setUserRoleState(role);
@@ -158,9 +158,17 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
   const handlePress = useCallback((id: string, action: () => void, speakText: string) => {
     if (isScreenReaderEnabled) {
       speak(speakText);
+      if (activeElementId !== id) {
+        setActiveElementId(id);
+        return; // Останавливаемся на первом клике (только фокус и озвучка)
+      }
+      // Если это второй клик по тому же элементу
+      setActiveElementId(null);
+      action();
+    } else {
+      action();
     }
-    action();
-  }, [isScreenReaderEnabled, speak]);
+  }, [isScreenReaderEnabled, speak, activeElementId]);
 
   return (
     <AccessibilityContext.Provider value={{

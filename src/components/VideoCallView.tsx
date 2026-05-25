@@ -283,7 +283,8 @@ export function VideoCallView({ sessionId, role, type, token, onEnd, title }: Vi
         onMessage={handleMessage}
         javaScriptEnabled={true}
         domStorageEnabled={true}
-        onPermissionRequest={(event) => {
+        // @ts-ignore
+        onPermissionRequest={(event: any) => {
           event.grant(event.resources);
         }}
         mixedContentMode="always"

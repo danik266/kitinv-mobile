@@ -23,6 +23,7 @@ import { AccessibilityProvider } from '@/context/AccessibilityContext';
 import { AuthProvider } from '@/context/AuthContext';
 import { GamificationProvider } from '@/context/GamificationContext';
 import { Brand } from '@/constants/theme';
+import '@/lib/i18n';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -80,7 +81,7 @@ function RootLayoutNav() {
   return (
     <ThemeProvider value={DefaultTheme}>
       <Stack screenOptions={{ headerShown: false, animation: 'fade' }}>
-        <Stack.Screen name="index" options={{ redirect: true }} />
+        <Stack.Screen name="index" />
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
         <Stack.Screen name="auth" options={{ gestureEnabled: false }} />
         <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />

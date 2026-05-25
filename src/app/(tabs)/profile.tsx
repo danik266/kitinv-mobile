@@ -8,24 +8,17 @@ import {
   StyleSheet,
   Text,
   View,
-  useColorScheme,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SymbolView } from 'expo-symbols';
-import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 
 import { SamgaLogo } from '@/components/SamgaLogo';
 import { useAuth } from '@/context/AuthContext';
 import { BottomTabInset, Brand, BorderRadius, Colors, Spacing } from '@/constants/theme';
-
-const MENU = [
-  { id: 'accessibility', icon: 'figure.roll', label: 'Доступность', sub: 'Настройки' },
-  { id: 'help', icon: 'questionmark.circle.fill', label: 'Помощь', sub: 'FAQ и поддержка' },
-  { id: 'about', icon: 'info.circle.fill', label: 'О приложении', sub: 'SAMGA Assist v1.0' },
-];
-
 import { useAccessibility } from '@/context/AccessibilityContext';
+import { LangToggle } from '@/components/LangToggle';
 
 export default function ProfileScreen() {
   const {
@@ -35,33 +28,15 @@ export default function ProfileScreen() {
     setScreenReaderEnabled,
     handlePress,
     activeElementId,
-    userRole,
-    setUserRole,
-    isDyslexiaFont,
-    setDyslexiaFont,
     isHighContrast,
     setHighContrast,
     getFontFamily,
     getLineHeight,
     colors: c,
   } = useAccessibility();
-  const { user, signOut } = useAuth();
+  
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const [userName, setUserName] = React.useState('Гость');
-
-  React.useEffect(() => {
-    AsyncStorage.getItem('@samga_user_name').then(name => {
-      if (name) setUserName(name);
-    });
-  }, []);
-
-  const resetOnboarding = async () => {
-    await AsyncStorage.multiRemove(['@samga_onboarding_complete', '@samga_user_role', '@samga_user_name', '@samga_user_email', '@samga_chats', '@samga_screen_reader', '@samga_font_size']);
-    setUserRole(null);
-    setScreenReaderEnabled(true);
-    setFontSizeMultiplier(1);
-    router.replace('/onboarding');
-  };
 
   const toggleFontSize = () => {
     const next = fontSizeMultiplier >= 1.5 ? 1 : fontSizeMultiplier + 0.25;
@@ -74,26 +49,24 @@ export default function ProfileScreen() {
         <ScrollView contentContainerStyle={{ paddingBottom: BottomTabInset + 20 }} showsVerticalScrollIndicator={false}>
           {/* Gradient Profile Header */}
           <LinearGradient colors={Brand.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[s.header, { paddingTop: insets.top + 16 }]}>
+            <View style={s.headerRow}>
+              <LangToggle />
+            </View>
             <View style={s.avatar}>
-              {user ? (
-                <Text style={s.avatarLetter}>{(user.email || 'U')[0].toUpperCase()}</Text>
-              ) : (
-                <SymbolView name="person.fill" size={36} tintColor={Brand.primary} />
-              )}
+              <SymbolView name="person.fill" size={36} tintColor={Brand.primary} />
             </View>
-            <Text style={[s.name, { fontFamily: getFontFamily('headExtraBold') }]}>{user ? (user.full_name || user.name || userName) : userName}</Text>
+            <Text style={[s.name, { fontFamily: getFontFamily('headExtraBold') }]}>{t('profile.voter')}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4, gap: 6 }}>
-              <Ionicons name={userRole === 'volunteer' ? 'leaf' : 'school'} size={16} color="rgba(255,255,255,0.8)" />
-              <Text style={[s.sub, { marginTop: 0, fontFamily: getFontFamily('sansSemiBold') }]}>{userRole === 'volunteer' ? 'Волонтёр · Алматы' : 'Студент · Алматы'}</Text>
+              <SymbolView name="checkmark.seal.fill" size={16} tintColor="rgba(255,255,255,0.8)" />
+              <Text style={[s.sub, { marginTop: 0, fontFamily: getFontFamily('sansSemiBold') }]}>{t('profile.accessibleStation')}</Text>
             </View>
-
           </LinearGradient>
 
           {/* Menu */}
           <View style={s.menuSection}>
             {/* Accessibility Settings */}
             <View style={[s.sectionTitleRow, { paddingHorizontal: Spacing.four, marginTop: 12, marginBottom: 8 }]}>
-              <Text style={[s.sectionTitle, { color: c.text, fontSize: 18 * fontSizeMultiplier, fontFamily: getFontFamily('sansExtraBold') }]}>Специальные возможности</Text>
+              <Text style={[s.sectionTitle, { color: c.text, fontSize: 18 * fontSizeMultiplier, fontFamily: getFontFamily('headExtraBold') }]}>{t('profile.accessibility')}</Text>
             </View>
 
             <Pressable
@@ -102,15 +75,15 @@ export default function ProfileScreen() {
                 { backgroundColor: c.card, borderColor: c.cardBorder },
                 activeElementId === 'prof-font' && s.activeBorder
               ]}
-              onPress={() => handlePress('prof-font', toggleFontSize, 'Кнопка Изменить размер шрифта')}
+              onPress={() => handlePress('prof-font', toggleFontSize, t('profile.fontSize'))}
             >
               <View style={s.menuIcon}>
                 <SymbolView name="textformat.size" size={18} tintColor={Brand.primary} />
               </View>
               <View style={{ flex: 1, gap: 1 }}>
-                <Text style={[s.menuLabel, { color: c.text, fontSize: 16 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold'), lineHeight: getLineHeight(16 * fontSizeMultiplier) }]}>Размер шрифта</Text>
+                <Text style={[s.menuLabel, { color: c.text, fontSize: 16 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold'), lineHeight: getLineHeight(16 * fontSizeMultiplier) }]}>{t('profile.fontSize')}</Text>
                 <Text style={{ fontSize: 13, fontFamily: getFontFamily('sansMedium'), color: c.textSecondary, lineHeight: getLineHeight(13) }}>
-                  {fontSizeMultiplier === 1 ? 'Обычный' : fontSizeMultiplier === 1.25 ? 'Увеличенный' : 'Максимальный'}
+                  {fontSizeMultiplier === 1 ? t('profile.fontNormal') : fontSizeMultiplier === 1.25 ? t('profile.fontLarge') : t('profile.fontMax')}
                 </Text>
               </View>
             </Pressable>
@@ -121,14 +94,14 @@ export default function ProfileScreen() {
                 { backgroundColor: c.card, borderColor: c.cardBorder },
                 activeElementId === 'prof-reader' && s.activeBorder
               ]}
-              onPress={() => handlePress('prof-reader', () => setScreenReaderEnabled(!isScreenReaderEnabled), 'Кнопка Озвучка интерфейса')}
+              onPress={() => handlePress('prof-reader', () => setScreenReaderEnabled(!isScreenReaderEnabled), t('profile.screenReader'))}
             >
               <View style={s.menuIcon}>
                 <SymbolView name={isScreenReaderEnabled ? "speaker.wave.3.fill" : "speaker.slash.fill"} size={18} tintColor={Brand.primary} />
               </View>
               <View style={{ flex: 1, gap: 1 }}>
-                <Text style={[s.menuLabel, { color: c.text, fontSize: 16 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold'), lineHeight: getLineHeight(16 * fontSizeMultiplier) }]}>Озвучка (Screen Reader)</Text>
-                <Text style={{ fontSize: 13, color: c.textSecondary, fontFamily: getFontFamily('sansMedium'), lineHeight: getLineHeight(13) }}>{isScreenReaderEnabled ? 'Включена' : 'Выключена'}</Text>
+                <Text style={[s.menuLabel, { color: c.text, fontSize: 16 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold'), lineHeight: getLineHeight(16 * fontSizeMultiplier) }]}>{t('profile.screenReader')}</Text>
+                <Text style={{ fontSize: 13, color: c.textSecondary, fontFamily: getFontFamily('sansMedium'), lineHeight: getLineHeight(13) }}>{isScreenReaderEnabled ? t('profile.on') : t('profile.off')}</Text>
               </View>
               <View style={[s.toggle, { backgroundColor: isScreenReaderEnabled ? Brand.primary : '#E5E5E5' }]}>
                 <View style={[s.toggleThumb, { marginLeft: isScreenReaderEnabled ? 18 : 2 }]} />
@@ -141,14 +114,14 @@ export default function ProfileScreen() {
                 { backgroundColor: c.card, borderColor: c.cardBorder },
                 activeElementId === 'prof-contrast' && s.activeBorder
               ]}
-              onPress={() => handlePress('prof-contrast', () => setHighContrast(!isHighContrast), 'Кнопка Высокая контрастность')}
+              onPress={() => handlePress('prof-contrast', () => setHighContrast(!isHighContrast), t('profile.highContrast'))}
             >
               <View style={s.menuIcon}>
                 <SymbolView name="circle.lefthalf.filled" size={18} tintColor={Brand.primary} />
               </View>
               <View style={{ flex: 1, gap: 1 }}>
-                <Text style={[s.menuLabel, { color: c.text, fontSize: 16 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold'), lineHeight: getLineHeight(16 * fontSizeMultiplier) }]}>Высокая контрастность</Text>
-                <Text style={{ fontSize: 13, color: c.textSecondary, fontFamily: getFontFamily('sansMedium'), lineHeight: getLineHeight(13) }}>{isHighContrast ? 'Включена' : 'Выключена'}</Text>
+                <Text style={[s.menuLabel, { color: c.text, fontSize: 16 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold'), lineHeight: getLineHeight(16 * fontSizeMultiplier) }]}>{t('profile.highContrast')}</Text>
+                <Text style={{ fontSize: 13, color: c.textSecondary, fontFamily: getFontFamily('sansMedium'), lineHeight: getLineHeight(13) }}>{isHighContrast ? t('profile.on') : t('profile.off')}</Text>
               </View>
               <View style={[s.toggle, { backgroundColor: isHighContrast ? '#000' : '#E5E5E5', borderWidth: isHighContrast ? 2 : 0, borderColor: '#000' }]}>
                 <View style={[s.toggleThumb, { marginLeft: isHighContrast ? 18 : 2, backgroundColor: '#FFF' }]} />
@@ -156,8 +129,6 @@ export default function ProfileScreen() {
             </Pressable>
 
           </View>
-
-
 
           <View style={s.footer}>
             <SamgaLogo size={32} color={c.textSecondary} />
@@ -172,6 +143,7 @@ export default function ProfileScreen() {
 const s = StyleSheet.create({
   root: { flex: 1 },
   header: { paddingHorizontal: Spacing.four, paddingTop: Spacing.five, paddingBottom: Spacing.four, alignItems: 'center', borderBottomLeftRadius: BorderRadius.xl, borderBottomRightRadius: BorderRadius.xl },
+  headerRow: { position: 'absolute', top: 50, right: 16, zIndex: 10 },
   avatar: { width: 88, height: 88, borderRadius: 44, backgroundColor: '#FFF', justifyContent: 'center', alignItems: 'center', ...Platform.select({ ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.15, shadowRadius: 12 }, android: { elevation: 6 } }) },
   avatarLetter: { fontSize: 36, color: Brand.primary },
   name: { fontSize: 24, color: '#FFF', marginTop: 16, letterSpacing: -0.5 },
