@@ -29,7 +29,7 @@ const AccessibilityContext = createContext<AccessibilityContextType | undefined>
 
 export function AccessibilityProvider({ children }: { children: React.ReactNode }) {
   const [fontSizeMultiplier, setFontSizeMultiplierState] = useState(1);
-  const [isScreenReaderEnabled, setScreenReaderEnabledState] = useState(true);
+  const [isScreenReaderEnabled, setScreenReaderEnabledState] = useState(false);
   const [activeElementId, setActiveElementId] = useState<string | null>(null);
   const [userRole, setUserRoleState] = useState<UserRole>(null);
   const [isDyslexiaFont, setDyslexiaFontState] = useState(false);
@@ -50,12 +50,7 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
           setFontSizeMultiplierState(parseFloat(savedSize));
         }
         
-        if (savedReader === 'false') {
-          setScreenReaderEnabledState(false);
-        } else {
-          setScreenReaderEnabledState(true);
-          await AsyncStorage.setItem('@samga_screen_reader', 'true');
-        }
+        setScreenReaderEnabledState(savedReader === 'true');
 
         if (savedDyslexia === 'true') {
           setDyslexiaFontState(true);
@@ -69,7 +64,9 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
           setUserRoleState(savedRole);
         }
       } catch (e) {
-        console.warn('Init error:', e);
+        if (__DEV__) {
+          console.warn('Init error:', e);
+        }
       }
     }
     init();
@@ -139,18 +136,20 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
           await Speech.stop();
         }
         
-        console.log('TTS Init:', text.substring(0, 40) + '...');
-        
         Speech.speak(text, { 
           language: 'ru-RU',
           rate: 1.0,
           pitch: 1.0,
-          onStart: () => console.log('TTS Started'),
-          onDone: () => console.log('TTS Finished'),
-          onError: (e) => console.error('TTS Error:', e),
+          onError: (e) => {
+            if (__DEV__) {
+              console.warn('TTS Error:', e);
+            }
+          },
         });
       } catch (e) {
-        console.error('Speak fallback error:', e);
+        if (__DEV__) {
+          console.warn('Speak fallback error:', e);
+        }
       }
     }
   }, [isScreenReaderEnabled]);
@@ -200,4 +199,3 @@ export const useAccessibility = () => {
   if (!context) throw new Error('useAccessibility must be used within AccessibilityProvider');
   return context;
 };
-

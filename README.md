@@ -1,90 +1,124 @@
-# Welcome to your Expo app 👋
+# SAMGA Virtual Sign Language Assistant
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Mobile application for polling stations that helps voters with hearing disabilities understand commission speech and voting instructions through large text, prepared phrases, visual prompts, and sign-language media fallbacks.
 
-## Get started
+The app is built with Expo and React Native. Core voter workflows work offline: phrase library, voting instructions, navigation map, settings, favorites, local admin phrases, and aggregate statistics.
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run Locally
 
 ```bash
-npm run reset-project
+npm install
+npm start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Android:
 
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
-
-## Перевод
-
-The existing `Перевод` tab is the main screen for the virtual sign-language assistant. It works without a backend for quick phrase translation:
-
-- RU/KZ switcher changes the local phrase library and demo speech locale.
-- Quick phrases are stored locally in `src/data/translationPhrases.ts`.
-- Phrase filtering, search, and phrase-to-visual resolution live in `src/lib/translationResolver.ts`.
-- The visual block supports three output types: local video asset, 3D/avatar gesture placeholder by `gestureKey`, and text/pictogram fallback.
-- Microphone input currently uses demo speech mode in `src/lib/speechInputService.ts`. It requests microphone permission when available, does not persist spoken text, and does not send audio to a backend.
-
-### Add a new phrase
-
-Add an item to `translationPhrases`:
-
-```ts
-{
-  id: 'ru-example',
-  language: 'ru',
-  text: 'Новая фраза.',
-  category: 'Голосование',
-  gestureKey: 'mark_ballot',
-}
+```bash
+npm run android
 ```
 
-Use the same `gestureKey` for Russian and Kazakh equivalents when they should resolve to the same visual gesture.
+iOS:
 
-### Add a video gesture asset
+```bash
+npm run ios
+```
 
-1. Place the video file in the app assets folder.
-2. Import it with `require(...)` or assign the numeric asset module to `videoAsset`.
-3. Keep `gestureKey` if the same phrase should also be searchable by gesture metadata.
+Web smoke run:
 
-Current limitation: no production speech-to-text engine is connected. Real STT should be added as an explicit service implementation before enabling network transcription, so the app keeps privacy and offline behavior clear.
+```bash
+npm run web
+```
+
+## Checks
+
+```bash
+npm exec -- tsc --noEmit
+npm run lint
+npm test
+```
+
+`npm test` runs lightweight service tests for the offline repositories and services.
+
+## Main Screens
+
+- Home: large accessible actions, language switcher, high contrast switcher, admin/dev entry.
+- Speech: native speech recognition, microphone permission flow, listening/processing/error states, visual translation result.
+- Phrases: offline RU/KZ phrase library, categories, search, favorites, phrase details.
+- Voting Instructions: step-by-step visual voting guide.
+- Navigation Map: replaceable mock polling-station layout.
+- Settings: language, text size, high contrast, visual feedback.
+- Admin / dev mode: add, edit, and delete local user-created phrases.
+- Statistics: aggregate local counters only.
+- About: privacy, offline mode, limitations, and future connection points.
+
+## Offline Data
+
+Seed phrases live in `src/data/productionPhrases.ts`. Local admin phrases and favorites are stored with AsyncStorage through `PhraseRepository`.
+
+To add a production seed phrase, add a `PhraseRecord` seed row with:
+
+- `language`: `ru` or `kz`
+- `category`: `greeting`, `procedure`, `accessibility`, or `instructions`
+- `text`
+- optional `gestureKey`, `mediaId`, or `videoPath`
+
+Local admin/dev phrases can also be added from the in-app admin screen.
+
+## Sign-Language Media
+
+Visual translation uses this order:
+
+1. `videoPath` if a phrase has a configured sign-language video.
+2. `gestureKey` or `mediaId` for the local 3D rigged-hand fallback.
+3. Large text plus pictogram fallback.
+
+The 3D fallback uses a bundled GLB hand model in `src/lib/handModelBase64.ts`, rendered with Three.js inside `TranslationResultCard`. Gesture playback currently uses local animation presets by `gestureKey`. A higher-fidelity hand rig can replace this behind the same renderer/service boundary later.
+
+Real sign-language videos are not bundled yet. Add verified video assets later through `MediaService` and update phrase records with a stable `videoPath` or asset mapping.
+
+## Speech Recognition
+
+Speech recognition is behind `SpeechRecognitionService`.
+
+Current implementation:
+
+- uses `expo-speech-recognition` with the device speech recognizer;
+- requests microphone and speech-recognition permissions through the native config plugin;
+- runs push-to-talk recognition for Russian `ru-RU` and Kazakh `kk-KZ`;
+- never stores recognized speech text;
+- does not send speech or text to an API from UI code;
+- requires an Expo development build, not Expo Go.
+
+No API key is required. Build a native development client after installing dependencies:
+
+```bash
+npx expo run:android
+# or
+npx expo run:ios
+```
+
+Kazakh recognition depends on the OS speech service and installed language packs. On Android, Google Speech Services or another compatible recognizer must be available on the device.
+
+## Statistics And Privacy
+
+`StatisticsService` stores only aggregate counters:
+
+- speech recognition starts;
+- language usage;
+- phrase usage by phrase id;
+- voting instructions opens;
+- navigation map opens;
+- admin phrase creation count.
+
+It does not store personal conversations or full recognized speech history.
+
+## Future Backend Sync
+
+`SyncService` is currently a no-op local implementation. A future backend should sync admin phrases, media metadata, and optional managed settings through this service boundary, not directly from screens.
+
+## Current Limitations
+
+- No verified sign-language video pack is connected.
+- Speech recognition uses the OS recognizer; Kazakh support and offline packs depend on the device.
+- The polling-station map is a replaceable universal mock layout.
+- Older app modules remain in the repository but are hidden from the production tab flow.

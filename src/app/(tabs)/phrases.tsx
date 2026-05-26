@@ -1,109 +1,166 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, Platform } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { Brand, Colors, Spacing, BorderRadius } from '@/constants/theme';
+import { AccessibleShell, EmptyState } from '@/components/production/AccessibleShell';
+import { LanguageControl } from '@/components/production/LanguageControl';
+import { phraseCategoryOrder } from '@/data/productionPhrases';
+import { phraseRepository } from '@/services/productionServices';
+import { AppLanguage, PhraseCategory, PhraseRecord } from '@/types/production';
+import { Brand, BorderRadius, Spacing } from '@/constants/theme';
 import { useAccessibility } from '@/context/AccessibilityContext';
-import { LangToggle } from '@/components/LangToggle';
 
 export default function PhrasesScreen() {
-  const { fontSizeMultiplier, getFontFamily, handlePress, activeElementId } = useAccessibility();
-  const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
-  const colors = Colors.light;
+  const { t, i18n } = useTranslation();
+  const language = (i18n.language === 'kz' ? 'kz' : 'ru') as AppLanguage;
+  const { fontSizeMultiplier, getFontFamily, colors } = useAccessibility();
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<PhraseCategory | 'all'>('all');
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [phrases, setPhrases] = useState<PhraseRecord[]>([]);
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
 
-  const translatePhrase = (text: string) => {
-    router.push({ pathname: '/translator', params: { initialText: text } });
-  };
+  const load = useCallback(async () => {
+    const [items, favorites] = await Promise.all([
+      phraseRepository.list({ language, query, category, favoritesOnly }),
+      phraseRepository.getFavoriteIds(),
+    ]);
+    setPhrases(items);
+    setFavoriteIds(favorites);
+  }, [category, favoritesOnly, language, query]);
 
-  // Получаем списки фраз из локалей
-  const greetingPhrases: string[] = t('phrases.greeting', { returnObjects: true });
-  const rulesPhrases: string[] = t('phrases.rules', { returnObjects: true });
-  const disabilityPhrases: string[] = t('phrases.disability', { returnObjects: true });
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  const categories = [
-    { title: t('phrases.categories.greeting'), items: greetingPhrases },
-    { title: t('phrases.categories.rules'), items: rulesPhrases },
-    { title: t('phrases.categories.disability'), items: disabilityPhrases },
-  ];
+  useFocusEffect(useCallback(() => {
+    load();
+  }, [load]));
+
+  const chips = useMemo(() => ['all' as const, ...phraseCategoryOrder], []);
+  const favoriteSet = new Set(favoriteIds);
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <LinearGradient colors={Brand.gradient} style={[styles.header, { paddingTop: insets.top + 10 }]}>
-        <View style={styles.headerRow}>
-          <LangToggle />
-        </View>
-        <Text style={[styles.title, { fontSize: 32 * fontSizeMultiplier, fontFamily: getFontFamily('headExtraBold') }]}>
-          {t('phrases.title')}
-        </Text>
-        <Text style={[styles.subtitle, { fontSize: 14 * fontSizeMultiplier, fontFamily: getFontFamily('sansMedium') }]}>
-          {t('phrases.subtitle')}
-        </Text>
-      </LinearGradient>
+    <AccessibleShell title={t('phrase.title')} subtitle={t('phrase.subtitle')} right={<LanguageControl />}>
+      <View style={[styles.searchRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+        <SymbolView name="magnifyingglass" size={20} tintColor={colors.textSecondary} />
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder={t('common.search')}
+          placeholderTextColor={colors.textSecondary}
+          style={[styles.searchInput, { color: colors.text, fontSize: 17 * fontSizeMultiplier, fontFamily: getFontFamily('sansMedium') }]}
+        />
+      </View>
 
-      <ScrollView contentContainerStyle={{ padding: Spacing.four, paddingBottom: 100 }}>
-        {categories.map((cat, catIdx) => (
-          <View key={`cat-${catIdx}`} style={{ marginBottom: 24 }}>
-            <Text style={[styles.sectionTitle, { fontSize: 18 * fontSizeMultiplier, fontFamily: getFontFamily('headExtraBold') }]}>
-              {cat.title}
+      <View style={styles.chips}>
+        {chips.map((item) => {
+          const selected = item === category;
+          return (
+            <Pressable
+              key={item}
+              onPress={() => setCategory(item)}
+              style={[styles.chip, { borderColor: colors.cardBorder, backgroundColor: selected ? Brand.primary : colors.card }]}
+            >
+              <Text style={[styles.chipText, { color: selected ? '#FFFFFF' : colors.text, fontFamily: getFontFamily('sansBold') }]}>
+                {item === 'all' ? t('common.all') : t(`categories.${item}`)}
+              </Text>
+            </Pressable>
+          );
+        })}
+        <Pressable
+          onPress={() => setFavoritesOnly((value) => !value)}
+          style={[styles.chip, { borderColor: colors.cardBorder, backgroundColor: favoritesOnly ? Brand.primary : colors.card }]}
+        >
+          <Text style={[styles.chipText, { color: favoritesOnly ? '#FFFFFF' : colors.text, fontFamily: getFontFamily('sansBold') }]}>
+            {t('common.favorites')}
+          </Text>
+        </Pressable>
+      </View>
+
+      {phrases.length === 0 ? (
+        <EmptyState icon="tray.fill" title={t('phrase.noResults')} text={t('phrase.noResultsText')} />
+      ) : (
+        phrases.map((phrase) => (
+          <Pressable
+            key={phrase.id}
+            accessibilityRole="button"
+            onPress={() => router.push({ pathname: '/phrase/[id]', params: { id: phrase.id } })}
+            style={({ pressed }) => [
+              styles.phraseCard,
+              { backgroundColor: colors.card, borderColor: colors.cardBorder, transform: [{ scale: pressed ? 0.99 : 1 }] },
+            ]}
+          >
+            <View style={styles.metaRow}>
+              <Text style={[styles.category, { color: Brand.primary, fontFamily: getFontFamily('sansBold') }]}>
+                {t(`categories.${phrase.category}`)}
+              </Text>
+              <SymbolView name={favoriteSet.has(phrase.id) ? 'star.fill' : 'star'} size={20} tintColor={favoriteSet.has(phrase.id) ? '#FFB800' : colors.textSecondary} />
+            </View>
+            <Text style={[styles.phraseText, { color: colors.text, fontSize: 18 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold') }]}>
+              {phrase.text}
             </Text>
-            {cat.items.map((phrase: string, pIdx: number) => (
-              <Pressable
-                key={`phrase-${catIdx}-${pIdx}`}
-                style={({ pressed }) => [
-                  styles.card,
-                  { backgroundColor: colors.card, borderColor: colors.cardBorder, transform: [{ scale: pressed ? 0.98 : 1 }] },
-                  activeElementId === `phrase-${catIdx}-${pIdx}` && { borderWidth: 3, borderColor: '#FFD700' }
-                ]}
-                onPress={() => handlePress(`phrase-${catIdx}-${pIdx}`, () => translatePhrase(phrase), `Фраза: ${phrase}`)}
-              >
-                <Text style={[styles.phraseText, { fontSize: 18 * fontSizeMultiplier, fontFamily: getFontFamily('sansMedium') }]}>
-                  {phrase}
-                </Text>
-                
-                <View style={styles.actionRow}>
-                  <View style={styles.playButton}>
-                    <SymbolView name="play.circle.fill" size={24} tintColor={Brand.primary} />
-                    <Text style={[styles.playText, { fontFamily: getFontFamily('sansBold') }]}>{t('phrases.play')}</Text>
-                  </View>
-                </View>
-              </Pressable>
-            ))}
-          </View>
-        ))}
-      </ScrollView>
-    </View>
+            <Text style={[styles.source, { color: colors.textSecondary, fontFamily: getFontFamily('sansMedium') }]}>
+              {phrase.source === 'seed' ? t('phrase.seed') : t('phrase.admin')}
+            </Text>
+          </Pressable>
+        ))
+      )}
+    </AccessibleShell>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  header: {
-    paddingHorizontal: Spacing.four,
-    paddingBottom: Spacing.five,
-    borderBottomLeftRadius: BorderRadius.xl,
-    borderBottomRightRadius: BorderRadius.xl,
-  },
-  headerRow: { flexDirection: 'row', justifyContent: 'flex-start', marginBottom: 8 },
-  title: { color: '#FFF', textAlign: 'center' },
-  subtitle: { color: 'rgba(255,255,255,0.8)', textAlign: 'center', marginTop: 4 },
-  sectionTitle: { color: Brand.primary, marginBottom: 12, marginLeft: 4 },
-  card: {
-    borderRadius: BorderRadius.xl,
-    padding: Spacing.four,
-    marginBottom: Spacing.three,
+  searchRow: {
+    minHeight: 58,
+    borderRadius: BorderRadius.lg,
     borderWidth: 1,
-    ...Platform.select({
-      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 12 },
-      android: { elevation: 3 },
-    }),
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
   },
-  phraseText: { color: Colors.light.text, lineHeight: 26, marginBottom: 16 },
-  actionRow: { flexDirection: 'row', justifyContent: 'flex-end', borderTopWidth: 1, borderColor: Colors.light.divider, paddingTop: 12 },
-  playButton: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  playText: { color: Brand.primary, fontSize: 14 },
+  searchInput: {
+    flex: 1,
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  chip: {
+    minHeight: 42,
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  chipText: {
+    fontSize: 13,
+  },
+  phraseCard: {
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+    padding: Spacing.three,
+    gap: 8,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  category: {
+    flex: 1,
+    fontSize: 12,
+    textTransform: 'uppercase',
+  },
+  phraseText: {
+    lineHeight: 26,
+  },
+  source: {
+    fontSize: 12,
+  },
 });

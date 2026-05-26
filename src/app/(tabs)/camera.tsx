@@ -3,7 +3,6 @@ import { View, Text, StyleSheet, Pressable, ActivityIndicator } from 'react-nati
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Speech from 'expo-speech';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '@/constants/theme';
 import { useAccessibility } from '@/context/AccessibilityContext';
 
 export default function CameraEyeScreen() {
@@ -18,7 +17,7 @@ export default function CameraEyeScreen() {
   if (!permission.granted) {
     return (
       <View style={styles.containerAlert}>
-        <Text style={[styles.text, { fontSize: 18 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold') }]}>Нам нужен доступ к камере, чтобы стать вашими "глазами".</Text>
+        <Text style={[styles.text, { fontSize: 18 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold') }]}>Нам нужен доступ к камере, чтобы стать вашими визуальными помощниками.</Text>
         <Pressable style={styles.button} onPress={requestPermission}>
           <Text style={[styles.buttonText, { fontSize: 18 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold') }]}>Разрешить камеру</Text>
         </Pressable>
@@ -75,7 +74,7 @@ export default function CameraEyeScreen() {
       Speech.stop();
       Speech.speak(description, { language: 'ru-RU', rate: 0.9, pitch: 1.1 });
       
-    } catch (e) {
+    } catch {
       setLastObstacle('Ошибка сети. Проверьте подключение.');
       Speech.speak('Ошибка сети. Проверьте подключение.', { language: 'ru-RU' });
     } finally {

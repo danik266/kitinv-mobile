@@ -115,35 +115,15 @@ export default function OnboardingScreen() {
     if (!recordingRef.current) return;
     setIsRecording(false);
     try {
-      const { recording, target } = recordingRef.current;
+      const { recording } = recordingRef.current;
       await recording.stopAndUnloadAsync();
-      const uri = recording.getURI();
       recordingRef.current = null;
-      if (!uri) return;
-      speak('Распознаю...');
-      // Отправляем на Groq Whisper
-      const formData = new FormData();
-      formData.append('file', { uri, type: 'audio/m4a', name: 'voice.m4a' } as any);
-      formData.append('model', 'whisper-large-v3');
-      formData.append('language', 'ru');
-      const apiKey = process.env.EXPO_PUBLIC_GROQ_API_KEY;
-      const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${apiKey}` },
-        body: formData,
-      });
-      const data = await res.json();
-      const text = (data.text || '').trim();
-      if (text) {
-        if (target === 'name') setName(text);
-        else if (target === 'email') setEmail(text);
-        speak(`Вы сказали: ${text}`);
-      } else {
-        speak('Не удалось распознать. Попробуйте снова.');
-      }
+      speak('Распознавание в этой форме отключено. Используйте экран распознавания речи.');
     } catch (e) {
-      console.warn('Transcription error:', e);
-      speak('Ошибка распознавания');
+      if (__DEV__) {
+        console.warn('Voice input stop error:', e);
+      }
+      speak('Ошибка голосового ввода');
     }
   };
 

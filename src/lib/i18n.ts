@@ -23,7 +23,9 @@ const languageDetector: any = {
         return;
       }
     } catch (error) {
-      console.log('Error reading language', error);
+      if (__DEV__) {
+        console.warn('Error reading language', error);
+      }
     }
     callback('ru'); // Default language
   },
@@ -32,7 +34,9 @@ const languageDetector: any = {
     try {
       await AsyncStorage.setItem(LANGUAGE_KEY, language);
     } catch (error) {
-      console.log('Error saving language', error);
+      if (__DEV__) {
+        console.warn('Error saving language', error);
+      }
     }
   }
 };
@@ -43,7 +47,6 @@ i18n
   .init({
     resources,
     fallbackLng: 'ru',
-    compatibilityJSON: 'v3',
     interpolation: {
       escapeValue: false
     }

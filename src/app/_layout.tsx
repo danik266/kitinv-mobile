@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack, router } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -43,7 +42,6 @@ function RootLayoutNav() {
 
   const [ready, setReady] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
-  const [initialRoute, setInitialRoute] = useState<string | null>(null);
 
   useEffect(() => {
     setIsMounted(true);
@@ -52,29 +50,21 @@ function RootLayoutNav() {
   useEffect(() => {
     if (!fontsLoaded && !fontError) return;
     
-    async function checkInitialRoute() {
-      try {
-        const done = await AsyncStorage.getItem('@samga_onboarding_complete');
-        setInitialRoute(done === 'true' ? '/(tabs)' : '/onboarding');
-      } catch (e) {
-        setInitialRoute('/onboarding');
-      } finally {
-        await SplashScreen.hideAsync();
-        setReady(true);
-      }
+    async function finishBoot() {
+      await SplashScreen.hideAsync();
+      setReady(true);
     }
-    
-    checkInitialRoute();
+
+    finishBoot();
   }, [fontsLoaded, fontError]);
 
   useEffect(() => {
-    if (ready && isMounted && initialRoute) {
-      // Use replace only after both layout is ready and initial route is determined
-      router.replace(initialRoute as any);
+    if (ready && isMounted) {
+      router.replace('/(tabs)');
     }
-  }, [ready, isMounted, initialRoute]);
+  }, [ready, isMounted]);
 
-  if (!ready || !isMounted || !initialRoute) {
+  if (!ready || !isMounted) {
     return <View style={{ flex: 1, backgroundColor: Brand.primary }} />;
   }
 
@@ -85,6 +75,11 @@ function RootLayoutNav() {
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
         <Stack.Screen name="auth" options={{ gestureEnabled: false }} />
         <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="phrase/[id]" options={{ presentation: 'card', animation: 'slide_from_right' }} />
+        <Stack.Screen name="navigation-map" options={{ presentation: 'card', animation: 'slide_from_right' }} />
+        <Stack.Screen name="admin-phrases" options={{ presentation: 'card', animation: 'slide_from_right' }} />
+        <Stack.Screen name="statistics" options={{ presentation: 'card', animation: 'slide_from_right' }} />
+        <Stack.Screen name="about" options={{ presentation: 'card', animation: 'slide_from_right' }} />
         <Stack.Screen name="discount/[id]" options={{ presentation: 'card', animation: 'slide_from_right' }} />
         <Stack.Screen name="course/[id]" options={{ presentation: 'card', animation: 'slide_from_right' }} />
       </Stack>

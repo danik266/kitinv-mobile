@@ -23,7 +23,7 @@ export default function AppTabs() {
         />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="explore">
+      <NativeTabs.Trigger name="phrases">
         {/* @ts-ignore */}
         <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
         {/* @ts-ignore */}

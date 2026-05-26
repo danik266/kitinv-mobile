@@ -353,26 +353,10 @@ export default function TranslatorScreen() {
       setRecording(null);
       if (!uri) return;
 
-      // Send to Groq Whisper for transcription
-      const formData = new FormData();
-      formData.append('file', { uri, name: 'audio.m4a', type: 'audio/m4a' } as any);
-      formData.append('model', 'whisper-large-v3');
-      formData.append('language', 'ru');
-
-      const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${process.env.EXPO_PUBLIC_GROQ_API_KEY}` },
-        body: formData,
-      });
-      const data = await res.json();
-      if (data.text) {
-        setInputText(data.text);
-        const steps = textToGestures(data.text);
-        setGestureSteps(steps);
-        setActiveStep(-1);
-        if (isScreenReaderEnabled) speak(`Распознано: ${data.text}`);
-      }
-    } catch (e) { console.log('Voice stop error', e); }
+      Alert.alert('Голосовой ввод', 'Сетевое распознавание отключено. Используйте экран распознавания речи.');
+    } catch {
+      Alert.alert('Голосовой ввод', 'Не удалось остановить запись.');
+    }
   };
 
   const onMessage = useCallback((event: any) => {
