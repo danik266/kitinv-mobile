@@ -1,14 +1,24 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/SymbolView';
 import { Brand, BorderRadius, Spacing } from '@/constants/theme';
 import { useAccessibility } from '@/context/AccessibilityContext';
 import { HAND_GLB_B64 } from '@/lib/handModelBase64';
 import { textToGestures } from '@/lib/gestureRecognizer';
 import { VisualTranslationResult } from '@/types/production';
 
-export function TranslationResultCard({ result }: { result: VisualTranslationResult | null }) {
+type TranslationResultCardProps = {
+  result: VisualTranslationResult | null;
+  replayKey?: number;
+  variant?: 'card' | 'fullscreen';
+};
+
+export function TranslationResultCard({
+  result,
+  replayKey = 0,
+  variant = 'card',
+}: TranslationResultCardProps) {
   const { fontSizeMultiplier, getFontFamily, colors } = useAccessibility();
   const avatarSteps = useMemo(() => {
     if (result?.type !== 'avatar') {
@@ -16,12 +26,13 @@ export function TranslationResultCard({ result }: { result: VisualTranslationRes
     }
 
     return textToGestures(normalizeForDactyl(result.text))
-      .filter((step) => step.found && step.fingerKey)
-      .slice(0, 64)
+      .filter((step) => step.found && (step.fingerKey || step.char === ' '))
+      .slice(0, 220)
       .map((step) => ({
-        char: step.char,
-        fingerKey: step.fingerKey,
+        char: step.char === ' ' ? 'ПРОБЕЛ' : step.char,
+        fingerKey: step.fingerKey ?? '11111',
         palm: step.palm !== false,
+        isSpace: step.char === ' ',
       }));
   }, [result]);
 
@@ -39,37 +50,62 @@ export function TranslationResultCard({ result }: { result: VisualTranslationRes
     `;
   }, [avatarSteps, result]);
 
+  const avatarHtml = useMemo(() => {
+    if (result?.type !== 'avatar') {
+      return '';
+    }
+
+    return HAND_3D_HTML
+      .replace('__B64__', HAND_GLB_B64)
+      .replace('__GESTURE_QUEUE__', JSON.stringify(avatarSteps))
+      .replace('__LETTER_POSITION__', variant === 'fullscreen' ? 'right:18px;top:124px;' : 'right:12px;bottom:12px;');
+  }, [avatarSteps, result, variant]);
+
   if (!result) {
     return (
       <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
         <SymbolView name="hand.raised.fill" size={62} tintColor={Brand.primary} />
         <Text style={[styles.title, { color: colors.text, fontSize: 21 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold') }]}>
-          Visual translation
+          Жестовый перевод
         </Text>
         <Text style={[styles.description, { color: colors.textSecondary, fontSize: 14 * fontSizeMultiplier, fontFamily: getFontFamily('sansMedium') }]}>
-          Select a phrase or start speech recognition.
+          Выберите фразу или начните запись речи.
         </Text>
       </View>
     );
   }
 
   if (result.type === 'avatar') {
-    return (
-      <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-        <View style={styles.webStage}>
+    if (variant === 'fullscreen') {
+      return (
+        <View style={styles.fullscreenStage}>
           <WebView
-            key={`${result.text}-${avatarSteps.length}`}
+            key={`${result.text}-${avatarSteps.length}-${replayKey}`}
             originWhitelist={['*']}
-            source={{ html: HAND_3D_HTML.replace('__B64__', HAND_GLB_B64), baseUrl: 'https://localhost' }}
+            source={{ html: avatarHtml, baseUrl: 'https://localhost' }}
             injectedJavaScript={avatarScript}
             javaScriptEnabled
             scrollEnabled={false}
             style={styles.webView}
             containerStyle={styles.webViewContainer}
           />
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>3D</Text>
-          </View>
+        </View>
+      );
+    }
+
+    return (
+      <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+        <View style={styles.webStage}>
+          <WebView
+            key={`${result.text}-${avatarSteps.length}-${replayKey}`}
+            originWhitelist={['*']}
+            source={{ html: avatarHtml, baseUrl: 'https://localhost' }}
+            injectedJavaScript={avatarScript}
+            javaScriptEnabled
+            scrollEnabled={false}
+            style={styles.webView}
+            containerStyle={styles.webViewContainer}
+          />
         </View>
         <Text style={[styles.title, { color: colors.text, fontSize: 20 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold') }]}>
           {result.title}
@@ -79,7 +115,7 @@ export function TranslationResultCard({ result }: { result: VisualTranslationRes
         </Text>
         <Text style={[styles.description, { color: colors.textSecondary, fontSize: 13 * fontSizeMultiplier, fontFamily: getFontFamily('sansMedium') }]}>
           {avatarSteps.length > 0
-            ? `3D hand is showing ${avatarSteps.length} gesture steps.`
+            ? `Показано жестов: ${avatarSteps.length}`
             : result.description}
         </Text>
       </View>
@@ -130,14 +166,30 @@ const HAND_3D_HTML = `<!DOCTYPE html><html><head>
 <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;}
 #debug{position:absolute;left:10px;top:10px;z-index:3;color:#2182FC;font:700 12px system-ui;background:rgba(255,255,255,.86);border-radius:10px;padding:6px 8px;}
-#letter{position:absolute;right:12px;bottom:12px;z-index:3;color:#fff;background:#2182FC;border-radius:14px;min-width:42px;height:42px;display:flex;align-items:center;justify-content:center;font:900 18px system-ui;box-shadow:0 8px 18px rgba(33,130,252,.26);}
+#letter{position:absolute;__LETTER_POSITION__z-index:3;color:#fff;background:#2182FC;border-radius:14px;min-width:42px;height:42px;padding:0 12px;display:flex;align-items:center;justify-content:center;font:900 18px system-ui;box-shadow:0 8px 18px rgba(33,130,252,.26);transition:transform .2s ease,opacity .2s ease;}
+#letter.space{min-width:92px;background:#0B1220;font-size:15px;letter-spacing:0;}
+#complete{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .28s ease;}
+#completeIcon{width:82px;height:82px;border:0;border-radius:41px;background:#2182FC;color:#fff;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 18px 34px rgba(33,130,252,.32);}
+#completeIcon svg{width:38px;height:38px;display:block;stroke:currentColor;}
+body.completed canvas{opacity:.08;transition:opacity .28s ease;}
+body.completed #letter{opacity:0;transform:scale(.92);}
+body.completed #complete{opacity:1;pointer-events:auto;}
 canvas{display:block;}
 </style>
 </head><body>
-<div id="debug">Loading 3D hand...</div>
+<div id="debug">Загрузка руки...</div>
 <div id="letter">...</div>
+<div id="complete">
+  <button id="completeIcon" type="button" aria-label="Повторить">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+      <path d="M21 3v6h-6" />
+    </svg>
+  </button>
+</div>
 <script>
 const scene = new THREE.Scene();
+window.__gestureQueue = __GESTURE_QUEUE__;
 const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 100);
 camera.position.set(0, 0.6, 7.2);
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -221,14 +273,17 @@ loader.parse(bytes.buffer, '', (gltf) => {
     window.playGestureSequence(window.__gestureQueue);
   }
 }, undefined, () => {
-  document.getElementById('debug').textContent = '3D load error';
+  document.getElementById('debug').textContent = 'Ошибка загрузки 3D';
 });
 
-window.updateGesture = function(fingerKey, palm, label) {
+window.updateGesture = function(fingerKey, palm, label, isSpace) {
+  document.body.classList.remove('completed');
   targetFinger = String(fingerKey || '11111').split('').map((value) => value === '1' ? 1 : 0);
   while (targetFinger.length < 5) targetFinger.push(1);
   targetPalm = palm !== false;
-  document.getElementById('letter').textContent = label || '...';
+  const letter = document.getElementById('letter');
+  letter.textContent = label || '...';
+  letter.classList.toggle('space', Boolean(isSpace));
 };
 
 window.playGestureSequence = function(steps) {
@@ -236,13 +291,28 @@ window.playGestureSequence = function(steps) {
   let index = 0;
   if (window.__gestureTimer) clearInterval(window.__gestureTimer);
   const show = () => {
-    const step = queue[index % queue.length];
-    window.updateGesture(step.fingerKey, step.palm, step.char);
+    if (index >= queue.length) {
+      clearInterval(window.__gestureTimer);
+      document.body.classList.add('completed');
+      return;
+    }
+    const step = queue[index];
+    window.updateGesture(step.fingerKey, step.palm, step.char, step.isSpace);
     index += 1;
   };
   show();
-  window.__gestureTimer = setInterval(show, 920);
+  window.__gestureTimer = setInterval(show, 560);
 };
+
+document.getElementById('completeIcon').addEventListener('click', (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  window.playGestureSequence(window.__gestureQueue);
+});
+
+if (window.__gestureQueue && window.__gestureQueue.length) {
+  window.playGestureSequence(window.__gestureQueue);
+}
 
 function animate(){
   requestAnimationFrame(animate);
@@ -305,6 +375,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#EAF4FF',
     overflow: 'hidden',
   },
+  fullscreenStage: {
+    flex: 1,
+    width: '100%',
+    minHeight: 420,
+    backgroundColor: '#EAF4FF',
+    overflow: 'hidden',
+  },
   webViewContainer: {
     backgroundColor: 'transparent',
   },
@@ -319,6 +396,17 @@ const styles = StyleSheet.create({
     minWidth: 42,
     height: 32,
     borderRadius: 16,
+    backgroundColor: Brand.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fullscreenBadge: {
+    position: 'absolute',
+    top: 18,
+    right: 18,
+    minWidth: 52,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: Brand.primary,
     alignItems: 'center',
     justifyContent: 'center',

@@ -77,8 +77,6 @@ function RootLayoutNav() {
         <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
         <Stack.Screen name="phrase/[id]" options={{ presentation: 'card', animation: 'slide_from_right' }} />
         <Stack.Screen name="navigation-map" options={{ presentation: 'card', animation: 'slide_from_right' }} />
-        <Stack.Screen name="admin-phrases" options={{ presentation: 'card', animation: 'slide_from_right' }} />
-        <Stack.Screen name="statistics" options={{ presentation: 'card', animation: 'slide_from_right' }} />
         <Stack.Screen name="about" options={{ presentation: 'card', animation: 'slide_from_right' }} />
         <Stack.Screen name="discount/[id]" options={{ presentation: 'card', animation: 'slide_from_right' }} />
         <Stack.Screen name="course/[id]" options={{ presentation: 'card', animation: 'slide_from_right' }} />

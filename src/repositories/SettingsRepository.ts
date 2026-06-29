@@ -4,7 +4,6 @@ const SETTINGS_KEY = '@vsl_settings';
 
 export const defaultSettings: AppSettings = {
   language: 'ru',
-  highContrast: false,
   fontScale: 1,
   visualFeedback: true,
 };

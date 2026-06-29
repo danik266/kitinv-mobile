@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/SymbolView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Brand, BorderRadius, Colors, Spacing } from '@/constants/theme';

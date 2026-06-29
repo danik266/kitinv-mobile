@@ -1,12 +1,11 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/SymbolView';
 import { useTranslation } from 'react-i18next';
 
 import { AccessibleShell, SectionTitle } from '@/components/production/AccessibleShell';
 import { LanguageControl } from '@/components/production/LanguageControl';
 import { navigationZones } from '@/data/votingContent';
-import { statisticsService } from '@/services/productionServices';
 import { AppLanguage } from '@/types/production';
 import { Brand, BorderRadius, Spacing } from '@/constants/theme';
 import { useAccessibility } from '@/context/AccessibilityContext';
@@ -15,10 +14,6 @@ export default function NavigationMapScreen() {
   const { t, i18n } = useTranslation();
   const language = (i18n.language === 'kz' ? 'kz' : 'ru') as AppLanguage;
   const { fontSizeMultiplier, getFontFamily, colors } = useAccessibility();
-
-  useEffect(() => {
-    statisticsService.incrementNavigationMapOpened();
-  }, []);
 
   return (
     <AccessibleShell title={t('map.title')} subtitle={t('map.subtitle')} right={<LanguageControl />}>

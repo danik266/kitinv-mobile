@@ -1,8 +1,8 @@
 import React from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/SymbolView';
 
 import { AccessibleShell, ActionButton, SectionTitle } from '@/components/production/AccessibleShell';
 import { LanguageControl } from '@/components/production/LanguageControl';
@@ -14,10 +14,6 @@ export default function SettingsScreen() {
   const {
     fontSizeMultiplier,
     setFontSizeMultiplier,
-    isHighContrast,
-    setHighContrast,
-    isScreenReaderEnabled,
-    setScreenReaderEnabled,
     getFontFamily,
     colors,
   } = useAccessibility();
@@ -38,26 +34,6 @@ export default function SettingsScreen() {
       <LanguageControl />
 
       <SettingRow label={t('settings.font')} value={fontLabel} icon="textformat.size" onPress={cycleFont} />
-
-      <View style={[styles.row, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-        <View style={styles.icon}>
-          <SymbolView name="circle.lefthalf.filled" size={24} tintColor={Brand.primary} />
-        </View>
-        <Text style={[styles.label, { color: colors.text, fontSize: 17 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold') }]}>
-          {t('settings.contrast')}
-        </Text>
-        <Switch value={isHighContrast} onValueChange={setHighContrast} trackColor={{ true: Brand.primary }} />
-      </View>
-
-      <View style={[styles.row, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-        <View style={styles.icon}>
-          <SymbolView name="eye.fill" size={24} tintColor={Brand.primary} />
-        </View>
-        <Text style={[styles.label, { color: colors.text, fontSize: 17 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold') }]}>
-          {t('settings.visual')}
-        </Text>
-        <Switch value={!isScreenReaderEnabled} onValueChange={(value) => setScreenReaderEnabled(!value)} trackColor={{ true: Brand.primary }} />
-      </View>
 
       <ActionButton icon="info.circle.fill" label={t('settings.about')} onPress={() => router.push('/about')} />
     </AccessibleShell>

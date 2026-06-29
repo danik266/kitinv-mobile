@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, Pressable, StyleSheet, ScrollView, Animated } from 'react-native';
 import YoutubePlayer from 'react-native-youtube-iframe';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/SymbolView';
 import { Brand, Colors } from '@/constants/theme';
 import { useAccessibility } from '@/context/AccessibilityContext';
 

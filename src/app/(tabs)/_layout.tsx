@@ -1,7 +1,8 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
 import { Platform } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SymbolView } from '@/components/ui/SymbolView';
 import { useTranslation } from 'react-i18next';
 
 import { Brand, Colors } from '@/constants/theme';
@@ -14,6 +15,11 @@ function HiddenTab() {
 export default function TabLayout() {
   const { t } = useTranslation();
   const { fontSizeMultiplier, colors } = useAccessibility();
+  const insets = useSafeAreaInsets();
+  const bottomInset = Platform.OS === 'ios'
+    ? Math.max(insets.bottom, 28)
+    : Math.max(insets.bottom, 24);
+  const tabBarHeight = Platform.OS === 'ios' ? 62 + bottomInset : 64 + bottomInset;
 
   return (
     <Tabs
@@ -25,8 +31,8 @@ export default function TabLayout() {
         tabBarStyle: {
           backgroundColor: colors.background,
           borderTopColor: Colors.light.divider,
-          height: Platform.OS === 'ios' ? 90 : 68,
-          paddingBottom: Platform.OS === 'ios' ? 28 : 10,
+          height: tabBarHeight,
+          paddingBottom: bottomInset,
           paddingTop: 8,
         },
         tabBarLabelStyle: {

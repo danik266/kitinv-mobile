@@ -1,16 +1,12 @@
 import React from 'react';
-import { View, StyleSheet, Switch, Text } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { AccessibleShell, ActionButton, SectionTitle } from '@/components/production/AccessibleShell';
 import { LanguageControl } from '@/components/production/LanguageControl';
-import { useAccessibility } from '@/context/AccessibilityContext';
-import { Brand, BorderRadius, Spacing } from '@/constants/theme';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
-  const { isHighContrast, setHighContrast, fontSizeMultiplier, getFontFamily, colors } = useAccessibility();
 
   return (
     <AccessibleShell
@@ -18,15 +14,6 @@ export default function HomeScreen() {
       subtitle={t('home.subtitle')}
       right={<LanguageControl />}
     >
-      <View style={[styles.contrastCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.contrastLabel, { color: colors.text, fontSize: 18 * fontSizeMultiplier, fontFamily: getFontFamily('sansBold') }]}>
-            {t('home.contrast')}
-          </Text>
-        </View>
-        <Switch value={isHighContrast} onValueChange={setHighContrast} trackColor={{ true: Brand.primary }} />
-      </View>
-
       <SectionTitle>{t('home.title')}</SectionTitle>
       <ActionButton
         variant="primary"
@@ -60,18 +47,6 @@ export default function HomeScreen() {
         onPress={() => router.push('/profile')}
       />
       <ActionButton
-        icon="wrench.and.screwdriver.fill"
-        label={t('home.admin')}
-        description={t('home.adminDesc')}
-        onPress={() => router.push('/admin-phrases')}
-      />
-      <ActionButton
-        icon="chart.bar.fill"
-        label={t('home.statistics')}
-        description={t('home.statisticsDesc')}
-        onPress={() => router.push('/statistics')}
-      />
-      <ActionButton
         icon="info.circle.fill"
         label={t('home.about')}
         description={t('home.aboutDesc')}
@@ -80,18 +55,3 @@ export default function HomeScreen() {
     </AccessibleShell>
   );
 }
-
-const styles = StyleSheet.create({
-  contrastCard: {
-    minHeight: 72,
-    borderRadius: BorderRadius.lg,
-    borderWidth: 1,
-    paddingHorizontal: Spacing.three,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  contrastLabel: {
-    lineHeight: 24,
-  },
-});

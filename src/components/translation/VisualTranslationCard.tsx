@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import { ResizeMode, Video } from 'expo-av';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/SymbolView';
 import { Brand } from '@/constants/theme';
 import { VisualTranslation } from '@/lib/translationResolver';
 import { textToGestures } from '@/lib/gestureRecognizer';

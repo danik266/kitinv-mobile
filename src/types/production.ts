@@ -6,7 +6,7 @@ export type PhraseCategory =
   | 'accessibility'
   | 'instructions';
 
-export type PhraseSource = 'seed' | 'admin';
+export type PhraseSource = 'seed';
 
 export interface LocalizedText {
   ru: string;
@@ -28,19 +28,8 @@ export interface PhraseRecord {
 
 export interface AppSettings {
   language: AppLanguage;
-  highContrast: boolean;
   fontScale: number;
   visualFeedback: boolean;
-}
-
-export interface UsageStatistics {
-  speechStarts: number;
-  languageUsage: Record<AppLanguage, number>;
-  phraseUsage: Record<string, number>;
-  votingInstructionsOpened: number;
-  navigationMapOpened: number;
-  adminPhraseCreates: number;
-  updatedAt: string;
 }
 
 export interface StorageLike {

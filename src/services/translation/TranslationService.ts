@@ -14,7 +14,7 @@ export class TranslationService {
   }
 
   translatePhrase(phrase: PhraseRecord | null, fallbackText?: string): VisualTranslationResult {
-    const text = phrase?.text ?? fallbackText?.trim() ?? '';
+    const text = fallbackText?.trim() || phrase?.text || '';
     if (phrase) {
       const videoPath = this.mediaService.getVideoPath(phrase);
       if (videoPath) {
@@ -23,8 +23,8 @@ export class TranslationService {
           phrase,
           text,
           videoPath,
-          title: 'Sign language video',
-          description: 'A configured sign-language video is ready for this phrase.',
+          title: 'Видео жеста',
+          description: 'Для этой фразы подключено готовое видео жестового языка.',
         };
       }
 
@@ -35,10 +35,21 @@ export class TranslationService {
           phrase,
           text,
           gestureKey,
-          title: 'Visual avatar fallback',
-          description: 'The app shows a visual hand/avatar fallback until verified phrase video is connected.',
+          title: 'Жест рукой',
+          description: 'Приложение показывает фразу через 3D-руку.',
         };
       }
+    }
+
+    if (text) {
+      return {
+        type: 'avatar',
+        phrase: phrase ?? undefined,
+        text,
+        gestureKey: 'dactyl-text-sequence',
+        title: phrase ? 'Жестовая фраза' : 'Речь показана жестами',
+        description: '3D-рука показывает распознанный текст по буквам и пробелам.',
+      };
     }
 
     return {
@@ -46,10 +57,10 @@ export class TranslationService {
       phrase: phrase ?? undefined,
       text,
       pictogram: getPictogram(phrase?.category),
-      title: phrase ? 'Large text prompt' : 'No prepared match',
+      title: phrase ? 'Текст фразы' : 'Фраза не найдена',
       description: phrase
-        ? 'No media is connected for this phrase yet.'
-        : 'Recognized text is shown without storing it. Add a prepared phrase or media for full sign translation.',
+        ? 'Для этой фразы пока не подключены жесты или видео.'
+        : 'Распознанный текст показан без сохранения.',
     };
   }
 }

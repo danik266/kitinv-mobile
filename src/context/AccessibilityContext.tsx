@@ -18,8 +18,6 @@ interface AccessibilityContextType {
   setUserRole: (role: UserRole) => void;
    isDyslexiaFont: boolean;
    setDyslexiaFont: (val: boolean) => void;
-   isHighContrast: boolean;
-   setHighContrast: (val: boolean) => void;
    getFontFamily: (type: 'sans' | 'sansMedium' | 'sansSemiBold' | 'sansBold' | 'headMedium' | 'headSemiBold' | 'headBold' | 'headExtraBold') => string;
    getLineHeight: (fontSize: number) => number;
    colors: typeof Colors.light;
@@ -33,7 +31,6 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
   const [activeElementId, setActiveElementId] = useState<string | null>(null);
   const [userRole, setUserRoleState] = useState<UserRole>(null);
   const [isDyslexiaFont, setDyslexiaFontState] = useState(false);
-  const [isHighContrast, setHighContrastState] = useState(false);
 
   // Загрузка настроек
   React.useEffect(() => {
@@ -41,10 +38,9 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
       try {
 
         const savedSize = await AsyncStorage.getItem('@samga_font_size');
-        const savedReader = await AsyncStorage.getItem('@samga_screen_reader');
+        const savedReader = await AsyncStorage.getItem('@samga_speak_text');
         const savedRole = await AsyncStorage.getItem('@samga_user_role');
         const savedDyslexia = await AsyncStorage.getItem('@samga_dyslexia_font');
-        const savedContrast = await AsyncStorage.getItem('@samga_high_contrast');
         
         if (savedSize) {
           setFontSizeMultiplierState(parseFloat(savedSize));
@@ -54,10 +50,6 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
 
         if (savedDyslexia === 'true') {
           setDyslexiaFontState(true);
-        }
-
-        if (savedContrast === 'true') {
-          setHighContrastState(true);
         }
 
         if (savedRole === 'student' || savedRole === 'volunteer') {
@@ -79,18 +71,13 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
 
   const setScreenReaderEnabled = (val: boolean) => {
     setScreenReaderEnabledState(val);
-    AsyncStorage.setItem('@samga_screen_reader', val.toString());
+    AsyncStorage.setItem('@samga_speak_text', val.toString());
     if (!val) Speech.stop();
   };
 
   const setDyslexiaFont = (val: boolean) => {
     setDyslexiaFontState(val);
     AsyncStorage.setItem('@samga_dyslexia_font', val.toString());
-  };
-
-  const setHighContrast = (val: boolean) => {
-    setHighContrastState(val);
-    AsyncStorage.setItem('@samga_high_contrast', val.toString());
   };
 
   const getFontFamily = useCallback((type: 'sans' | 'sansMedium' | 'sansSemiBold' | 'sansBold' | 'headMedium' | 'headSemiBold' | 'headBold' | 'headExtraBold') => {
@@ -113,7 +100,7 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
     return Math.round(fontSize * 1.35 * (fontSizeMultiplier > 1.2 ? 1.1 : 1));
   }, [fontSizeMultiplier]);
 
-  const colors = (isHighContrast ? Colors.highContrast : Colors.light) as typeof Colors.light;
+  const colors = Colors.light;
 
   const setUserRole = (role: UserRole) => {
     setUserRoleState(role);
@@ -183,8 +170,6 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
       setUserRole,
       isDyslexiaFont,
       setDyslexiaFont,
-      isHighContrast,
-      setHighContrast,
       getFontFamily,
       getLineHeight,
       colors,

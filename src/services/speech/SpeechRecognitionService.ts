@@ -264,6 +264,11 @@ async function getSpeechModule() {
     return cachedSpeechModule;
   }
 
+  if (Platform.OS === 'ios') {
+    cachedSpeechModule = null;
+    return cachedSpeechModule;
+  }
+
   try {
     const speechRecognition = await import('expo-speech-recognition');
     cachedSpeechModule = speechRecognition.ExpoSpeechRecognitionModule as NativeSpeechModule;

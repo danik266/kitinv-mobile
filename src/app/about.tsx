@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/SymbolView';
 import { useTranslation } from 'react-i18next';
 
 import { AccessibleShell } from '@/components/production/AccessibleShell';
@@ -14,7 +14,6 @@ export default function AboutScreen() {
     { icon: 'person.2.fill', text: t('about.purpose') },
     { icon: 'wifi.slash', text: t('about.offline') },
     { icon: 'lock.shield.fill', text: t('about.privacy') },
-    { icon: 'link.badge.plus', text: t('about.connect') },
   ];
 
   return (

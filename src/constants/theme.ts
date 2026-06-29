@@ -46,21 +46,6 @@ export const Colors = {
     warning: '#FFD60A',
     error: '#FF453A',
     divider: '#16243D',
-  },
-  highContrast: {
-    text: '#000000',
-    textSecondary: '#000000',
-    background: '#FFFFFF',
-    backgroundElement: '#F0F0F0',
-    backgroundSelected: '#000000',
-    card: '#FFFFFF',
-    cardBorder: '#000000',
-    primary: '#000000',
-    primaryLight: '#000000',
-    success: '#008000',
-    warning: '#808000',
-    error: '#FF0000',
-    divider: '#000000',
   }
 } as const;
 
@@ -98,5 +83,5 @@ export const BorderRadius = {
   full: 9999,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
+export const BottomTabInset = Platform.select({ ios: 96, android: 104 }) ?? 0;
 export const MaxContentWidth = 800;

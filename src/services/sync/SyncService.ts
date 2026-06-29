@@ -7,7 +7,7 @@ export class SyncService {
   async getStatus(): Promise<SyncStatus> {
     return {
       state: 'not-configured',
-      message: 'Backend sync is not connected. Local phrases, settings, favorites, and statistics stay on this device.',
+      message: 'Backend sync is not connected. Settings and favorites stay on this device.',
     };
   }
 

@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Brand } from '@/constants/theme';
 import { useAccessibility } from '@/context/AccessibilityContext';
-import { statisticsService } from '@/services/productionServices';
 import { AppLanguage } from '@/types/production';
 
 export function LanguageControl() {
@@ -13,7 +12,6 @@ export function LanguageControl() {
 
   const setLanguage = async (language: AppLanguage) => {
     await i18n.changeLanguage(language);
-    await statisticsService.incrementLanguage(language);
   };
 
   return (
